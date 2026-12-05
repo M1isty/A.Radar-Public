@@ -1,0 +1,7 @@
+{
+  "_說明": "到 https://blave.org/landing/zh/api 建立 API 金鑰（Blave 規定要有 API 方案），把兩個值分別貼在下面的引號裡，存檔後重開 start_all.bat。這個檔案只留在你的電腦，不要傳給別人或上傳到 GitHub。",
+  "api_key": "",
+  "secret_key": "",
+  "sosovalue_api_key": "",
+  "_說明2": "選填：宏觀輪動的 ETF 流入預設讀 Farside 網頁，被擋時可到 SoSoValue 申請免費金鑰貼在 sosovalue_api_key。"
+}

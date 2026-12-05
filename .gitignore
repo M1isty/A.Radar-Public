@@ -1,0 +1,16 @@
+# 金鑰只留在自己的電腦
+blave_keys.json
+.env
+
+# 自動交易執行時產生的資料
+autotrader/data/
+autotrader/state/
+autotrader/config.json
+
+__pycache__/
+*.pyc
+
+# 公開版與同步用的暫存資料夾
+.public/
+_public/
+autotrader/.ghsync/

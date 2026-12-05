@@ -1,0 +1,90 @@
+# 雲端模擬：每小時跑一次（假日也跑）。作者電腦有在跑（90 分鐘內同步過）就跳過，避免重複
+name: 雲端模擬（每小時）
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      optimize:
+        description: "先重新調參"
+        type: boolean
+        default: false
+      replay:
+        description: "跑歷史重播"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sim-state
+  cancel-in-progress: false
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      AT_CLOUD: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 讀回模擬狀態（sim-state 分支）
+        run: |
+          if git fetch --depth 1 origin sim-state 2>/dev/null; then
+            git archive FETCH_HEAD | tar -x -C autotrader
+          else
+            echo "第一次執行"
+          fi
+      - name: 電腦有在跑嗎
+        id: who
+        run: |
+          python - <<'PY'
+          import json, os, time
+          skip = False
+          try:
+              h = json.load(open("autotrader/state/heartbeat.json", encoding="utf-8"))
+              age = time.time() - h.get("at", 0) / 1000
+              skip = (not h.get("cloud")) and age < 90 * 60
+              print("最後一次更新", round(age / 60), "分鐘前，", "電腦" if not h.get("cloud") else "雲端")
+          except Exception as e:
+              print("沒有心跳檔", e)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"skip={'true' if skip else 'false'}\n")
+          print("跳過雲端模擬（電腦正在跑）" if skip else "雲端接手模擬")
+          PY
+      - name: K 線快取
+        if: steps.who.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: autotrader/data
+          key: kline-${{ github.run_id }}
+          restore-keys: kline-
+      - name: 重新調參（手動勾選時）
+        if: steps.who.outputs.skip != 'true' && inputs.optimize
+        run: cd autotrader && python autotrader.py optimize
+      - name: 跑一次模擬（到期會自動重新調參）
+        if: steps.who.outputs.skip != 'true'
+        run: cd autotrader && python autotrader.py once
+      - name: 歷史重播（每天台灣 0 點一次，或手動勾選）
+        if: steps.who.outputs.skip != 'true'
+        run: |
+          if [ "${{ inputs.replay }}" = "true" ] || [ "$(date -u +%H)" = "16" ]; then
+            cd autotrader && python autotrader.py replay crypto 800 && python autotrader.py replay tw 1000
+          fi
+      - name: 存回模擬狀態
+        if: steps.who.outputs.skip != 'true'
+        run: |
+          rm -rf /tmp/st && mkdir -p /tmp/st
+          cp -r autotrader/state /tmp/st/
+          [ -f autotrader/config.json ] && cp autotrader/config.json /tmp/st/
+          cd /tmp/st
+          git init -q -b sim-state
+          git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" add -A
+          git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" commit -qm "雲端模擬 $(date -u +%F' '%H:%M) UTC"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sim-state

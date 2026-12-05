@@ -1,0 +1,51 @@
+# 研究測試：每週六台灣 10 點自動跑（也可手動），結果存進 sim-state 的 state/research.json
+name: 研究測試（每週）
+
+on:
+  schedule:
+    - cron: "7 2 * * 6"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "只跑某一項（留空＝全部；tw／crypto／數字）"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sim-state
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      AT_CLOUD: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 讀回模擬狀態
+        run: |
+          git fetch --depth 1 origin sim-state 2>/dev/null && git archive FETCH_HEAD | tar -x -C autotrader || true
+      - name: K 線快取
+        uses: actions/cache@v4
+        with:
+          path: autotrader/data
+          key: research-kline-${{ github.run_id }}
+          restore-keys: research-kline-
+      - name: 研究測試
+        run: cd autotrader && python autotrader.py research ${{ inputs.only }}
+      - name: 只把研究結果存回（不動模擬帳戶）
+        run: |
+          rm -rf /tmp/st && git clone -q --depth 1 --branch sim-state "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" /tmp/st 2>/dev/null || (mkdir -p /tmp/st && cd /tmp/st && git init -q -b sim-state && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git")
+          mkdir -p /tmp/st/state && cp autotrader/state/research.json /tmp/st/state/
+          cd /tmp/st
+          git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" add -A
+          git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" commit -qm "研究測試 $(date -u +%F)" || exit 0
+          git push -q origin sim-state

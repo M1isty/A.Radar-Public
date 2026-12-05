@@ -1,0 +1,32 @@
+# 信號雷達 公開版：程式已壓縮混淆（原始碼不公開）。只做模擬交易，不會下真單。
+import zlib, base64
+_b = (
+    'c-p;KTXPdf7Jm1y=sZv}N-SA2m!e#&s&$C7P}yLLb&A?@TvMY_%bI93GdnY~@lsUTTy1Oz!kyT}fPp0r_YiPp&GKXLjHD<3g*~UICG|)n17T~af)U+)PM^zn'
+    'zCPW0*|r>ySZ*(Ir{Et?FH`tgta!Qs-%8GQERDJ_Gf8tf$C`Ah({p%uc!Xp@C}pc&F_qUHQ!P`u@qabv;#XFbf^JYnNhEp(zZn@8B)+qBQ${VlL{clB<vD7e'
+    'I#QzN@X#S#Clx)<b_e?U#&xe)$)z-_-1l`xcfF~;!PH?juR6&?m7Jk#DOe!&4DK5_FnsWDA0pVNYMySHuGDjI=!mipq=)}H1PaEfr+S_vi=IpS4i62E3@O4&'
+    'sh6Y^Jw16^Ah47Csp^coiGdyhe;n#n98(Bg%Bh(0sDzgG61H-zmuQpuY#0DdwLyR?R>iX`UUtN(Kmt5^wDFUgnw8hh@vKzw3dy~ogF24oxLL`ewxMcN;)b}?'
+    'C@2*>uX<GGw&(?7S{_elYO<(nMVT4G=kbs2=%y!2!Sjp3@|^#8uC{uU{6+V+HWsQ^?$u|$ubo}<=dT1yFM_L2w>D;L_h-bB+As6|>DiVTDOe6UqMLa@%GSo*'
+    '+vyWvUSlgBnlDwur9I-_Yj=W`dnmrYk|Uez=c+%R3YMoqeRXa&SbmsFrMMREPy<K03)qw6P{n|e5ZuHxNxI3BASM4HSjA=>TDCljb80@1AIs6lbrXIeB*Voy'
+    '3eHgkNhmRqv{lDtLi>jXzmO6s*ULj1;p6DG910a0>kHJ=ihOfXzf@M?+jOsx3Zn!`r{t3?Nq1zbKE1lRzUa?B<pG0CK?<suA5@nf`*VvByD(}P`(7d!&?<lo'
+    'fy7A6MrPdTK&C%EwoPuFmZL89T81Z+Mb!~P)EBkid8hp$aQwT^f-BeFVY~AOZC48(bv`gr+&cf&^Xkh>!SyF10MQ(Du7Q9o-+{u01Vy+{vrpTl5+WyX@lUvT'
+    '&!KNVSN<5|v4Xd8z%455t2JsqSJ91p7q0az%WyFaY!Mes*;CQ#Y8Dhd3I@0`Tbv-OnU7-<p~gZt!)QVw$J>w!cja5!<FL$7%elM?+&IvkHaTa4@c)7`L5D+C'
+    'JOK)ZI__q-rTt;$$bo}j3?E^nADRu0mDLgj_Hkuq5(|}Lm6!$Z%T-LWldA0TE=+|J-HED!rbb|8Ndx!vaa>e^V>^Y1w8T%`q{A>}Sej}`T_q^gwh<NiGfucE'
+    ')51_rrCM-pVF(qqv0XBmr?$riGI8uDl14U48faCKY9&avpzrghEPTHl8ripB2}`>zSY4>ALjo)L12*N{4zy$v-NYP2C3=`($f=M@!~oWNnB>+t+oZif7#z$*'
+    'WDzeor|dbD%60-ZMiB*LjD}zou`z+Gn2PpNg8mLFnranK%^6T7tgL&nQs3Q=d|b6)I5}FAgHfEgpsC`9$$?H(qeh5_C_%Sn#wwQ^)ltR|XW!Eg>sRN2dWl3n'
+    'V~s3|7x0HH?f83gM>)A8Pj>7d*zvWLh~mVqxZ54gjBT|dgiCfcFv#mA*v7G_Vax0pwAFAy9<b05#*!)K93~(I9xclSiOG;->~ow)#B-)vi^EC~a|nfMbSAN3'
+    'kJwkjUk>V{8dM$micaM$0R90J4jrdrdmY=Pg%hwKeQR>V2p)#NT?lTjK;yUh@73y^4RQ=cj)$#XurNo4P${WjTdrT7t54tXr{`<;uU6NtwGO|CU%CmPk|X8~'
+    'u@8Vt$g=9Xys5R-NmFL#w47}QpGRGY(jm*HF<9?<HDSPGsg-ypc~-jww!IXDI|0Xu>Xu~09Kbi5N%s;MQ!9p-WyDvaQ*a7p`giWyy+`WA%qQ)b;f+HWH3^z+'
+    '40&ej^-p`YHhye1MA#qkeL|Jtt*-1&XihjnP3#F+QLutY@Dc$l**u)+07!BEPbd>%vQS;Blq*78m57pA3AFQhV24TQ4x&5;;w5BC3_w(}g}hRtV}ko%YEBrm'
+    ';K5e799>F^CZkW8wr&&9>_o#hdkl3PC)Iyl^#8LE-eu}D>*N>@AYvPWOR#G&^H~YL1q1j&IN2Gh8NV2m+HyM8FSd|ePo(o}B!?jcS)~y_6^k6e3MiWx%?yk+'
+    '5TQbkJBA!G+QjGBfUtQCP~ot{(5Ou{!v0b6!j%#7irtmBmyvzNQs!-5qy=qGcCYPbeaCc-PzPEO4>dfBnpS}=rj-nDwi4^907z;CnlX3Z<_XHE01*35F5R9a'
+    'S|*Go5<=mMo$`nE+=8JW%V5o1MNaaMI<&D;v9AS4#rl;q)CsEKs?>L`1;=DBdB-w(R4v;E<;!E6WFALc9$q-wCg@QyXkl-pS@sl6gybp~V&q<zmB^=L*WSn&'
+    'A)9Y**KVxTmtNIpF2lpabbawR|H=w5g7hB3qfjg1YOdfj64J@$?{|aimw;+AX`~r=S^<LbpFV?oZg@lj#YpYS`a#+0+4|W<d{tR{<DWl?m*X>w+w9PxV<+f1'
+    'zgBzoL-6R8fBrctyZ8v~s4mZMuFv~dAH#c2^+D|RyO^lBS;vyyV<ecn1U**cr3S9+^`+<4U!DXHZU>hh!bZrmhbtzTw474GuqHuZF<3qc7C~@>hqvQ)-ZMt3'
+    'w=P$Iei^Jkto?i+xYs}bw07b)*^?&z?3t~N^TD-y<g2&SGyb_-{*yB#Q-rZy#l{5jFPv&_;6GjnuDtM<egb7uCm1v&NI0OI;L}*2wp%!ITko7HR*C#^F%idC'
+    'O$B?Tj%SWGpCAgsxl8zPb77%A{VZ5sf#`wp!Rp1$_4}PJG$BxZaf)QpaCYrv;izA@j?Eb8dHt-u@+Nq+>O&k@{QdP`gV~o5;?{dv8@I&sp6~>VyaWSyZ&Dqt'
+    '$tU=Hn`rCdB(!t(0`z(C>=7d7?es!h0W^RC-Qr^X)(pIk01oRn?*JfSu^1v)5Yth{y&py+zcVKCmmk1JwKqTDGa@U5FwS8)@Rug`Li7KKBs@5<Uz#&zdlvrM'
+    'n@-0E_M`NBlk9e#?xwtJ)*wpTCk~PV3q(qRL7=nR$=588@1M1>o0mk^WlrG3f&vvc(eP^&T!{1l8lL%b_;}DSK3{W{-OQI_f;K8y(36z)e^Lc5#!?GQ{StrC'
+    '!(p(X6+n)xZ%w!n`O6QGqS-Ac<V)}up2hu{<>1jBhzkTE_<pW_Vs-QPrS{7ZS0tJXv<ry!XU-y>F5H2V2TTH8K&4cdSAeuZTD)12-O=8)E#yLDx;xPWz9|ac'
+    'Efj^hs3_QdDhjWfNJAI)rLk8tAWcF$3N7?LxN)L-W21U`rM~c_wssdUCeSx@0529K{{;;WvI+'
+)
+exec(compile(zlib.decompress(base64.b85decode(''.join(_b))).decode('utf-8'), 'launcher', 'exec'))
