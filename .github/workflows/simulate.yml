@@ -1,9 +1,11 @@
-# 雲端模擬：每小時跑一次（假日也跑）。作者電腦有在跑（90 分鐘內同步過）就跳過，避免重複
+# 雲端模擬：電腦關掉後由 GitHub 接手，大約每小時一次（假日也跑）
+# GitHub 的定時排程很常漏跑，所以每次跑完會自己接下一次：最後的 next 工作用 hourly 環境的「等待計時器」等 60 分鐘（不佔機器），再啟動下一輪。
+# 定時排程留著當備援：接力斷了會重新接上。電腦有在跑（40 分鐘內同步過），或雲端剛跑過，就跳過。
 name: 雲端模擬（每小時）
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
     inputs:
       optimize:
@@ -16,15 +18,16 @@ on:
         default: false
 
 permissions:
-  contents: write
-
-concurrency:
-  group: sim-state
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   simulate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: sim-state
+      cancel-in-progress: false
     timeout-minutes: 55
     env:
       AT_CLOUD: "1"
@@ -43,6 +46,8 @@ jobs:
           fi
       - name: 電腦有在跑嗎
         id: who
+        env:
+          MANUAL: ${{ inputs.optimize || inputs.replay || false }}
         run: |
           python - <<'PY'
           import json, os, time
@@ -50,13 +55,14 @@ jobs:
           try:
               h = json.load(open("autotrader/state/heartbeat.json", encoding="utf-8"))
               age = time.time() - h.get("at", 0) / 1000
-              skip = (not h.get("cloud")) and age < 90 * 60
+              pc = not h.get("cloud")
+              skip = age < (40 if pc else 45) * 60 and os.environ.get("MANUAL") != "true"
               print("最後一次更新", round(age / 60), "分鐘前，", "電腦" if not h.get("cloud") else "雲端")
           except Exception as e:
               print("沒有心跳檔", e)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"skip={'true' if skip else 'false'}\n")
-          print("跳過雲端模擬（電腦正在跑）" if skip else "雲端接手模擬")
+          print("跳過：電腦正在跑，或雲端剛跑過" if skip else "雲端接手模擬")
           PY
       - name: K 線快取
         if: steps.who.outputs.skip != 'true'
@@ -88,3 +94,31 @@ jobs:
           git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" add -A
           git -c user.name="auto-radar-bot" -c user.email="actions@users.noreply.github.com" commit -qm "雲端模擬 $(date -u +%F' '%H:%M) UTC"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sim-state
+
+  # 接力：等 60 分鐘後啟動下一輪。只有「最新的一輪」可以接，所以不會越接越多條
+  next:
+    needs: simulate
+    if: always() && needs.simulate.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    environment:
+      name: hourly
+      deployment: false
+    steps:
+      - name: 啟動下一輪
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          latest=$(gh api "repos/$REPO/actions/workflows/simulate.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
+          if [ "$latest" != "$RUN_ID" ]; then echo "已有更新的一輪在接力，這一輪結束"; exit 0; fi
+          ended=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" --jq '[.jobs[] | select(.name=="simulate") | .completed_at] | last')
+          waited=$(( ( $(date +%s) - $(date -d "$ended" +%s) ) / 60 ))
+          echo "距離上一輪結束 $waited 分鐘"
+          if [ "$waited" -lt 30 ]; then
+            echo "::warning::hourly 環境還沒設定等待計時器（Settings → Environments → hourly → Wait timer 填 60），先不接力，避免一直重跑"; exit 0
+          fi
+          gh workflow run simulate.yml --repo "$REPO" --ref main
