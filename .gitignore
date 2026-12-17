@@ -1,6 +1,7 @@
 # 金鑰只留在自己的電腦
 blave_keys.json
 st0ck/okx_keys.json
+.publish_log.txt
 st0ck/state/
 .env
 
