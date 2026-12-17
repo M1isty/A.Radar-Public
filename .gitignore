@@ -1,5 +1,7 @@
 # 金鑰只留在自己的電腦
 blave_keys.json
+st0ck/okx_keys.json
+st0ck/state/
 .env
 
 # 自動交易執行時產生的資料
