@@ -7,4 +7,6 @@
 
 目前做法：大方向看日線、小週期找進場（台股 60 分 K、加密 2 小時 K），每一版都要在樣本外贏過「同條件的隨機進場」才會上線。
 
+指標來源（規則參考公開指標、程式自己重寫）：Y.Algo 系列（CC BY-NC-SA 4.0）；Snsheng 雙極結構、123 進場、平衡價（OX Trading）；W.AIgo／win1081402（MPL-2.0）；everget（GPL-3.0）；BigBeluga（CC BY-NC-SA 4.0）；TheSaltyAustin。
+
 ⚠️ 僅供研究與模擬，不構成投資建議，不會下任何真實訂單。
