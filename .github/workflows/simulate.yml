@@ -76,6 +76,8 @@ jobs:
         run: cd autotrader && python autotrader.py optimize
       - name: 跑一次模擬（到期會自動重新調參）
         if: steps.who.outputs.skip != 'true'
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}      # 沒設定就不推播
         run: cd autotrader && python autotrader.py once
       - name: 歷史重播（每天台灣 0 點一次，或手動勾選）
         if: steps.who.outputs.skip != 'true'
